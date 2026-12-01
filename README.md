@@ -38,15 +38,5 @@ Abra no navegador o endereço informado pelo Vite (normalmente `http://localhost
 
 ## Estudante
 
-**SEU NOME COMPLETO**
+Tarsílio Aureliano Soares Silva
 
-## Versão online
-
-Para publicar o jogo como site:
-
-- **Vercel:** importe o repositório em vercel.com e clique em *Deploy*.
-- **GitHub Pages:** rode `npm run deploy` e, em *Settings → Pages*, escolha a branch `gh-pages`.
-
-Também há uma versão em arquivo único, que roda direto no navegador sem instalar nada: `public/jogo-da-velha.html` (abra o arquivo com dois cliques, é preciso internet para carregar o React).
-
-Link do site (preencha depois de publicar): https://SEU-USUARIO.github.io/tic-tac-toe-react/
