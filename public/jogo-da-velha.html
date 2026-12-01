@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo da Velha</title>
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #f3f1ec; --ink: #1f2430; --x: #c2410c; --o: #0f766e; --win: #fde68a; --hover: rgba(31,36,48,.06);
+  --btn-bg: #1f2430; --btn-ink: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171a21; --ink: #e8e9ee; --x: #fb923c; --o: #2dd4bf; --win: #5b4a14; --hover: rgba(255,255,255,.08);
+    --btn-bg: #e8e9ee; --btn-ink: #171a21;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #171a21; --ink: #e8e9ee; --x: #fb923c; --o: #2dd4bf; --win: #5b4a14; --hover: rgba(255,255,255,.08);
+  --btn-bg: #e8e9ee; --btn-ink: #171a21;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+.app { min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1.25rem; padding: 1.5rem; }
+h1 { margin: 0; font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.status { margin: 0; font-size: 1.3rem; font-weight: 600; min-height: 1.6em; }
+.board { display: grid; grid-template-columns: repeat(3, auto); }
+.square { width: clamp(76px, 22vw, 110px); aspect-ratio: 1; background: transparent; color: var(--ink);
+  border: 3px solid var(--ink); font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 700;
+  line-height: 1; font-family: inherit; cursor: pointer; }
+.square:hover { background: var(--hover); }
+.square-x { color: var(--x); }
+.square-o { color: var(--o); }
+.square-win { background: var(--win); }
+.new-game { padding: .7rem 1.6rem; background: var(--btn-bg); color: var(--btn-ink); border: none;
+  border-radius: 6px; font-size: 1rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--o); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState } = React;
+
+// SQUARE: só mostra o valor e avisa o clique (recebe tudo por props)
+function Square({ value, onSquareClick, highlight }) {
+  const classes = ["square"];
+  if (value) classes.push("square-" + value.toLowerCase());
+  if (highlight) classes.push("square-win");
+  return (
+    <button type="button" className={classes.join(" ")} onClick={onSquareClick}
+      aria-label={value ? "Casa com " + value : "Casa vazia"}>
+      {value}
+    </button>
+  );
+}
+
+// As 8 combinações vencedoras
+const LINES = [
+  [0, 1, 2], [3, 4, 5], [6, 7, 8], // linhas
+  [0, 3, 6], [1, 4, 7], [2, 5, 8], // colunas
+  [0, 4, 8], [2, 4, 6],            // diagonais
+];
+
+function calculateWinner(squares) {
+  for (const [a, b, c] of LINES) {
+    if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+      return { player: squares[a], line: [a, b, c] };
+    }
+  }
+  return null;
+}
+
+// BOARD: guarda o estado e controla as regras
+function Board() {
+  const [squares, setSquares] = useState(Array(9).fill(null));
+  const [xIsNext, setXIsNext] = useState(true);
+
+  const result = calculateWinner(squares);
+  const isDraw = !result && squares.every((s) => s !== null);
+
+  function handleClick(index) {
+    if (squares[index] || result) return;      // jogada inválida: não faz nada
+    const nextSquares = squares.slice();       // cópia (imutabilidade)
+    nextSquares[index] = xIsNext ? "X" : "O";
+    setSquares(nextSquares);
+    setXIsNext(!xIsNext);
+  }
+
+  function handleNewGame() {
+    setSquares(Array(9).fill(null));
+    setXIsNext(true);
+  }
+
+  let status;
+  if (result) status = "Vencedor: " + result.player;
+  else if (isDraw) status = "Empate";
+  else status = "Próximo jogador: " + (xIsNext ? "X" : "O");
+
+  return (
+    <>
+      <p className="status" role="status" aria-live="polite">{status}</p>
+      <div className="board">
+        {squares.map((value, index) => (
+          <Square key={index} value={value}
+            highlight={result ? result.line.includes(index) : false}
+            onSquareClick={() => handleClick(index)} />
+        ))}
+      </div>
+      <button type="button" className="new-game" onClick={handleNewGame}>Novo Jogo</button>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <main className="app">
+      <h1>Jogo da Velha</h1>
+      <Board />
+    </main>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

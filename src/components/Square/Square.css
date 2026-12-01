@@ -1,0 +1,28 @@
+.square {
+  width: clamp(76px, 22vw, 110px);
+  aspect-ratio: 1;
+  background: transparent;
+  border: 3px solid var(--line);
+  font-family: inherit;
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.square:hover {
+  background: rgba(31, 36, 48, 0.06);
+}
+
+.square-x {
+  color: var(--x-color);
+}
+
+.square-o {
+  color: var(--o-color);
+}
+
+.square-win {
+  background: var(--win);
+}

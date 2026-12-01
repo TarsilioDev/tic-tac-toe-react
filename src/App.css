@@ -1,0 +1,42 @@
+:root {
+  --bg: #f3f1ec;
+  --ink: #1f2430;
+  --muted: #6b7080;
+  --x-color: #c2410c;
+  --o-color: #0f766e;
+  --line: #1f2430;
+  --win: #fde68a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.app-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  letter-spacing: 0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--o-color);
+  outline-offset: 2px;
+}
